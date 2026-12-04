@@ -18,7 +18,7 @@
 # Build (amd64, like every Flux image), from an empty context:
 #   BUILDX_BUILDER=default docker build --platform linux/amd64 --provenance=false --sbom=false \
 #     -f deploy/app/front.dockerfile -t <registry>:<app tag>-front <empty dir>
-ARG FRONT_IMAGE=registry.gitlab.com/quip-infra/flux-tls-front:a866593
+ARG FRONT_IMAGE=registry.gitlab.com/quip-infra/flux-tls-front:a866593@sha256:09988d50ad4d4db6dbe9371ca8f6a8b2d159f9c4ef6d1c5d535872b343048165
 ARG APP_IMAGE=registry.gitlab.com/quip.network/feedback.quip.network:quackback-0.16.0-bun1.4.4-92fadfe-amd64@sha256:0992e4ede9f213b267165f41784ba876d7c398db5f96d920e9768154d00c8d06
 FROM ${FRONT_IMAGE} AS front
 
