@@ -90,7 +90,7 @@ release ships on a fixed Bun.
 ## Configuration
 
 Set on the `app` component. Flux caps a component at 20 environment variables; this deployment uses
-17.
+19.
 
 | Variable | Notes |
 |---|---|
@@ -101,6 +101,7 @@ Set on the `app` component. Flux caps a component at 20 environment variables; t
 | `S3_*` | Storj gateway, the uploads bucket and its key |
 | `EMAIL_SMTP_*`, `EMAIL_FROM` | Transactional mail — password resets, invitations, notifications |
 | `DISABLE_TELEMETRY` | Turns off upstream's anonymous usage ping |
+| `CERTIFIER_TOKEN`, `FDC_TOKEN` | Tokens for the TLS front built into the app image (`deploy/app/front.dockerfile`). Without them the front does not start and the app still runs |
 
 OAuth provider credentials are **not** environment variables. Quackback stores them encrypted in the
 database; configure them under Admin → Settings → Security.
