@@ -21,8 +21,8 @@
 # tag.
 set -euo pipefail
 
-REGISTRY="${REGISTRY:-registry.gitlab.com}"
-REPO="${REPO:-quip.network/feedback.quip.network}"
+REGISTRY="${REGISTRY:-ghcr.io}"
+REPO="${REPO:-quipnetwork/feedback.quip.network}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # What the Dockerfile pins. The assertions below check the built image matches.
@@ -54,6 +54,8 @@ else
         --provenance=false \
         --sbom=false \
         --build-context trust-store=../trust-store \
+        --label "org.opencontainers.image.version=${QUACKBACK_VERSION}" \
+        --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
         -t "$IMAGE" \
         .
 fi
@@ -96,8 +98,10 @@ case "$DIGEST" in
     *) echo "FATAL: could not read a sha256 manifest digest (got: '${DIGEST}')" >&2; exit 1 ;;
 esac
 
-anon="$(curl -fsS "https://gitlab.com/jwt/auth?service=container_registry&scope=repository:${REPO}:pull" \
-        | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')"
+# ghcr.io refuses the token itself (401 or 403) while the package is private, so
+# that must reach the warning below and not end the script.
+anon="$(curl -sS "https://${REGISTRY}/token?service=${REGISTRY}&scope=repository:${REPO}:pull" \
+        | sed -n 's/.*"token":"\([^"]*\)".*/\1/p' || true)"
 code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${anon}" \
         -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' \
         -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
@@ -108,7 +112,8 @@ if [ "$code" = "200" ]; then
 else
     echo "⚠ WARNING: anonymous pull by digest returned ${code}, not 200." >&2
     echo "  The image is NOT publicly pullable, so a spec with repoauth=\"\" will fail" >&2
-    echo "  to deploy. Either make ${REPO} public, or set repoauth in the spec." >&2
+    echo "  to deploy. A new package starts private: make ${REPO} public" >&2
+    echo "  in its GitHub package settings, or set repoauth in the spec." >&2
 fi
 
 echo

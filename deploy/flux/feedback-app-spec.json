@@ -7,12 +7,16 @@
     {
       "name": "app",
       "description": "Quackback web + worker. Migrates at startup. v1: anonymous board, no email/OAuth.",
-      "repotag": "registry.gitlab.com/quip.network/feedback.quip.network:quackback-0.16.0-bun1.4.4-92fadfe-amd64@sha256:0992e4ede9f213b267165f41784ba876d7c398db5f96d920e9768154d00c8d06",
+      "repotag": "ghcr.io/quipnetwork/feedback.quip.network:quackback-0.18.0-bun1.4.4-5145574-front-11f943e-amd64@sha256:8907b4cb586ae94cc03923475833e7c1d47284f3bafc04a3e21a6b7e43c4d534",
       "ports": [
-        3000
+        3000,
+        443,
+        80
       ],
       "domains": [
-        "feedback.quip.network"
+        "feedback.quip.network",
+        "",
+        ""
       ],
       "environmentParameters": [
         "BASE_URL=https://feedback.quip.network",
@@ -31,11 +35,15 @@
         "EMAIL_SMTP_USER=no-reply-feedback@quip.network",
         "EMAIL_SMTP_PASS=<proton-smtp-token-for-no-reply-feedback>",
         "EMAIL_FROM=Quip Feedback <no-reply-feedback@quip.network>",
-        "TRUSTED_PROXY_HOPS=1"
+        "TRUSTED_PROXY_HOPS=1",
+        "CERTIFIER_TOKEN=<front-certifier-token>",
+        "FDC_TOKEN=<front-dns-controller-token>"
       ],
       "commands": [],
       "containerPorts": [
-        3000
+        3000,
+        443,
+        80
       ],
       "containerData": "/tmp",
       "cpu": 1,

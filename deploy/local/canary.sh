@@ -65,7 +65,7 @@ sed -i "s|^FROM ghcr.io/quackbackio/quackback:[^ ]*|FROM ${BASE}|" deploy/app/Do
 grep -qxF "FROM ${BASE}" deploy/app/Dockerfile || die "could not point deploy/app/Dockerfile at ${BASE}"
 TAG="quackback-${VERSION}-canary-amd64"
 NO_PUSH=1 TAG="$TAG" deploy/app/build-and-push.sh
-APP_IMAGE="registry.gitlab.com/quip.network/feedback.quip.network:${TAG}"
+APP_IMAGE="ghcr.io/quipnetwork/feedback.quip.network:${TAG}"
 
 # 3. Boot it next to the deployed postgres (up.sh's default).
 APP_IMAGE="$APP_IMAGE" deploy/local/up.sh

@@ -15,8 +15,7 @@
 # between: with the containerd image store every build makes a new image ID,
 # even fully cached, so a rebuild ships something you have not tested.
 #
-# Requires: docker login registry.gitlab.com  (PAT with write_registry; the
-# glab OAuth token does NOT work for the registry -- API scope only).
+# Requires: docker login ghcr.io  (a GitHub token with write:packages).
 #
 # ⚠ amd64 ONLY. Flux runs our images on amd64; a manifest list buys nothing here
 # and costs a resolution step, so we build a single-arch image on purpose.
@@ -24,8 +23,8 @@
 # attestation manifests, and Flux wants a plain image it can pin by digest.
 set -euo pipefail
 
-REGISTRY="${REGISTRY:-registry.gitlab.com}"
-REPO="${REPO:-quip.network/feedback.quip.network}"
+REGISTRY="${REGISTRY:-ghcr.io}"
+REPO="${REPO:-quipnetwork/feedback.quip.network}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 cd "$HERE"
@@ -97,11 +96,13 @@ case "$DIGEST" in
 esac
 
 # The spec sets repoauth="" for this image, which is a claim that anyone can pull
-# it. Verify rather than assume: if the project ever flips to private, the deploy
+# it. Verify rather than assume: if the package ever flips to private, the deploy
 # fails at pull time on a node, which is a slow way to discover a one-word change
-# in a GitLab settings page.
-anon="$(curl -fsS "https://gitlab.com/jwt/auth?service=container_registry&scope=repository:${REPO}:pull" \
-        | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')"
+# in a settings page.
+# ghcr.io refuses the token itself (401 or 403) while the package is private, so
+# that must reach the warning below and not end the script.
+anon="$(curl -sS "https://${REGISTRY}/token?service=${REGISTRY}&scope=repository:${REPO}:pull" \
+        | sed -n 's/.*"token":"\([^"]*\)".*/\1/p' || true)"
 code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${anon}" \
         -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' \
         "https://${REGISTRY}/v2/${REPO}/manifests/${DIGEST}")"
@@ -110,7 +111,8 @@ if [ "$code" = "200" ]; then
 else
     echo "⚠ WARNING: anonymous pull by digest returned ${code}, not 200." >&2
     echo "  The image is NOT publicly pullable, so a spec with repoauth=\"\" will fail" >&2
-    echo "  to deploy. Either make ${REPO} public, or set repoauth in the spec." >&2
+    echo "  to deploy. A new package starts private: make ${REPO} public" >&2
+    echo "  in its GitHub package settings, or set repoauth in the spec." >&2
 fi
 
 echo
