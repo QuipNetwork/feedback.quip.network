@@ -12,7 +12,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_IMG="registry.gitlab.com/quip.network/feedback.quip.network"
+REPO_IMG="ghcr.io/quipnetwork/feedback.quip.network"
 cd "$HERE"
 
 newest_app() {

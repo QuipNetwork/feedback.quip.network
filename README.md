@@ -38,7 +38,7 @@ Storj on a fixed interval and restores the most recent dump whenever it starts o
 ## Prerequisites
 
 - Docker with `buildx`
-- A GitLab personal access token with `write_registry`
+- A GitHub token with `write:packages`
 - A Storj account with two buckets and an access key for each
 - A funded Flux account
 - An SMTP account for transactional mail
@@ -49,7 +49,7 @@ Both images are built and pushed by hand. The only CI is the weekly canary (see
 [Local rehearsal and weekly canary](#local-rehearsal-and-weekly-canary)), which never pushes.
 
 ```bash
-docker login registry.gitlab.com
+docker login ghcr.io
 NO_PUSH=1 ./deploy/app/build-and-push.sh        # build, then test the local image
 PUSH_ONLY=1 ./deploy/app/build-and-push.sh      # push that same image
 NO_PUSH=1 ./deploy/postgres/build-and-push.sh
@@ -57,9 +57,10 @@ PUSH_ONLY=1 ./deploy/postgres/build-and-push.sh
 ```
 
 Each script builds `linux/amd64`, checks the image, pushes to
-`registry.gitlab.com/quip.network/feedback.quip.network` and prints the digest-pinned repotag to
+`ghcr.io/quipnetwork/feedback.quip.network` and prints the digest-pinned repotag to
 paste into the specification. Push the image you tested rather than rebuilding it, and never push a
-tag twice: Flux redeploys whenever a tag's digest changes.
+tag twice: Flux redeploys whenever a tag's digest changes. A new package on ghcr.io starts private;
+make it public once, or Flux cannot pull it.
 
 The `app` image is upstream's, with two changes: the Alpine CA bundle is upgraded, and the Bun
 runtime is replaced with a release whose built-in root list no longer trusts the eMudhra roots.
